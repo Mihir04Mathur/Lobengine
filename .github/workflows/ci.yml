@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ python3-pip
+          pip3 install numpy pandas statsmodels
+
+      - name: Configure (Debug, warnings-as-errors)
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DLOB_WERROR=ON
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Unit + golden scenario tests
+        run: ./build/lob_tests
+
+      - name: Differential fuzz (1M ops — see M3 acceptance criteria)
+        run: ./build/lob_differential_fuzz 1000000 $RANDOM 200
+
+  sanitizers-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure (ASan + UBSan)
+        run: cmake -S . -B build-san -G Ninja -DCMAKE_BUILD_TYPE=Debug -DLOB_SANITIZE=ON
+
+      - name: Build
+        run: cmake --build build-san -j
+
+      - name: Unit + golden scenario tests under ASan/UBSan
+        run: ./build-san/lob_tests
+        env:
+          ASAN_OPTIONS: halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+
+      - name: Differential fuzz under ASan/UBSan (100K ops — sanitizers are slow, full-scale runs are Linux/Release nightly)
+        run: ./build-san/lob_differential_fuzz 100000 $RANDOM 20
+        env:
+          ASAN_OPTIONS: halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+
+  release-benchmarks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++
+
+      - name: Configure (Release)
+        run: cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-release -j
+
+      - name: Benchmark (informational — not a gate; numbers vary by CI runner)
+        run: ./build-release/lob_bench_ops 100000
