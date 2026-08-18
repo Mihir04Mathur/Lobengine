@@ -145,3 +145,7 @@ Stated specifically, because vague limitations sections are worthless:
 [`INTERVIEW_PREP.md`](INTERVIEW_PREP.md) alongside the concepts and
 technique used to build this, with the reasoning behind each design
 choice.
+
+## License
+
+[MIT](LICENSE)

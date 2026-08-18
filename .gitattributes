@@ -1,0 +1,10 @@
+# Normalize line endings so this repo behaves the same whether it's
+# edited on Windows (where it was built) or cloned/CI'd on Linux (where
+# ci.yml runs) — avoids the "LF will be replaced by CRLF" warnings and
+# keeps diffs clean regardless of which OS touches a file next.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.dll binary
+*.exe binary
