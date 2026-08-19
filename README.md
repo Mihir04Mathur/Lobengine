@@ -141,11 +141,6 @@ Stated specifically, because vague limitations sections are worthless:
   time pressure; the tradeoff is an occasional O(capacity) rehash
   instead of guaranteed O(1) deletes. Documented in `hashmap.hpp`.
 
-**Interview questions this prepares you for** are collected in
-[`INTERVIEW_PREP.md`](INTERVIEW_PREP.md) alongside the concepts and
-technique used to build this, with the reasoning behind each design
-choice.
-
 ## License
 
 [MIT](LICENSE)

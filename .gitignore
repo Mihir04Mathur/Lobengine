@@ -17,3 +17,6 @@ research/ofi_output.txt
 .vs/
 .vscode/
 *.user
+
+# Personal prep notes — not part of the pushed repo
+INTERVIEW_PREP.md
